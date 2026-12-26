@@ -51,7 +51,7 @@ export default function Navbar() {
     { name: "Contact", href: "/contact" },
   ];
 
-  // Role-based clean, distinct menu items (zero duplicate destinations)
+  // Role-based clean, distinct menu items
   const roleMenuItems =
     role === "admin"
       ? [
@@ -63,7 +63,7 @@ export default function Navbar() {
       : role === "seller"
       ? [
           { label: "Dashboard", href: "/dashboard/seller", icon: LayoutDashboard },
-          { label: "My Listings", href: "/dashboard/seller", icon: Package },
+          { label: "My Listings", href: "/dashboard/seller/listings", icon: Package },
           { label: "My Sales", href: "/dashboard/seller/sales", icon: Store },
           { label: "My Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
           { label: "Profile Settings", href: "/dashboard/seller/profile", icon: User },
@@ -106,11 +106,11 @@ export default function Navbar() {
         </form>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
-          {navLinks.map((link) => {
+          {navLinks.map((link, idx) => {
             const isActive = pathname === link.href;
             return (
               <Link
-                key={link.href}
+                key={`${link.href}-${link.name}-${idx}`}
                 href={link.href}
                 className={`transition-colors py-1 ${
                   isActive
@@ -149,12 +149,12 @@ export default function Navbar() {
                     <p className="font-bold text-[#0F172A] truncate">{session.user.email}</p>
                   </div>
 
-                  {roleMenuItems.map((item) => {
+                  {roleMenuItems.map((item, idx) => {
                     const Icon = item.icon;
                     const isItemActive = pathname === item.href;
                     return (
                       <Link
-                        key={item.href}
+                        key={`${item.href}-${item.label}-${idx}`}
                         href={item.href}
                         onClick={() => setDropdownOpen(false)}
                         className={`flex items-center gap-2.5 px-4 py-2.5 transition-colors ${
@@ -219,9 +219,9 @@ export default function Navbar() {
             />
           </form>
           <div className="space-y-2">
-            {navLinks.map((link) => (
+            {navLinks.map((link, idx) => (
               <Link
-                key={link.href}
+                key={`${link.href}-${link.name}-${idx}`}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
                 className="block py-2 font-semibold text-[#111827] hover:text-[#C59B27]"
@@ -234,11 +234,11 @@ export default function Navbar() {
             {session?.user ? (
               <div className="space-y-1.5">
                 <p className="text-xs text-[#926F14] font-semibold uppercase mb-2">{role} Account</p>
-                {roleMenuItems.map((item) => {
+                {roleMenuItems.map((item, idx) => {
                   const Icon = item.icon;
                   return (
                     <Link
-                      key={item.href}
+                      key={`${item.href}-${item.label}-${idx}`}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className="flex items-center gap-2.5 py-2 font-semibold text-[#0F172A] hover:text-[#C59B27]"
