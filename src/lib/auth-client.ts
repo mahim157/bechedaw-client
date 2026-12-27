@@ -27,11 +27,20 @@ const getFallbackToken = (): string => {
   return "";
 };
 
+interface TokenResponse {
+  data?: {
+    token?: string;
+  } | null;
+}
+
 export const getAuthHeaders = async () => {
   let token = "";
 
   try {
-    const res = await authClient.token();
+    const tokenFn = (authClient as unknown as {
+      token?: () => Promise<TokenResponse>;
+    }).token;
+    const res = tokenFn ? await tokenFn() : null;
     token = res?.data?.token || "";
   } catch {
     token = "";
