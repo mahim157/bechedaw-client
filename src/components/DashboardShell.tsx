@@ -8,6 +8,15 @@ interface NavItem {
   href: string;
 }
 
+interface SessionUser {
+  name?: string | null;
+  email?: string | null;
+}
+
+interface SessionData {
+  user?: SessionUser | null;
+}
+
 export default function DashboardShell({
   roleTitle,
   items,
@@ -18,7 +27,8 @@ export default function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: rawSession, isPending } = authClient.useSession();
+  const session = rawSession as SessionData | null | undefined;
 
   if (isPending) {
     return <div className="p-16 text-center text-[#52605A] font-medium">Loading workspace...</div>;
@@ -32,8 +42,10 @@ export default function DashboardShell({
             <span className="inline-block px-2.5 py-1 rounded-full bg-[#FEF9EC] text-[#0F172A] text-[11px] font-bold uppercase tracking-wider">
               {roleTitle}
             </span>
-            <p className="font-bold text-[#111827] truncate mt-2">{session?.user?.name || "Member"}</p>
-            <p className="text-xs text-[#6B7280] truncate">{session?.user?.email}</p>
+            <p className="font-bold text-[#111827] truncate mt-2">
+              {session?.user?.name || "Member"}
+            </p>
+            <p className="text-xs text-[#6B7280] truncate">{session?.user?.email || ""}</p>
           </div>
           <nav className="space-y-1">
             {items.map((item) => {
