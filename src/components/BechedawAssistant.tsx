@@ -20,7 +20,16 @@ export default function BechedawAssistant() {
     setLoading(true);
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/assistant`, { message: userMsg });
+      const apiUrl =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+
+      const res = await axios.post(
+        `${apiUrl}/api/ai/assistant`,
+        { message: userMsg },
+        { withCredentials: true }
+      );
       setMessages((prev) => [...prev, { role: "bot", text: res.data.reply }]);
     } catch {
       setMessages((prev) => [...prev, { role: "bot", text: "I am momentarily offline. Please ensure the backend server is running and try again." }]);

@@ -35,6 +35,16 @@ interface Listing {
   categoryId?: { name: string; slug?: string } | string;
 }
 
+const getApiBaseUrl = (): string => {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(
+    /\/+$/,
+    ""
+  );
+};
+
 export default function HomePage() {
   const [products, setProducts] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,17 +55,21 @@ export default function HomePage() {
     const fetchListings = async () => {
       setLoading(true);
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+        const apiUrl = getApiBaseUrl();
         const query =
           selectedCategory === "all"
             ? "limit=8"
             : `category=${encodeURIComponent(selectedCategory)}&limit=8`;
 
-        const res = await fetch(`${apiUrl}/api/listings?${query}&_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${apiUrl}/api/listings?${query}&_t=${Date.now()}`, {
+          cache: "no-store",
+          credentials: "include",
+        });
         const data = await res.json();
         const items = data?.data || data?.listings || (Array.isArray(data) ? data : []);
         const sortedItems = [...items].sort(
-          (a: Listing, b: Listing) => Number(Boolean(b?.isFeatured)) - Number(Boolean(a?.isFeatured))
+          (a: Listing, b: Listing) =>
+            Number(Boolean(b?.isFeatured)) - Number(Boolean(a?.isFeatured))
         );
         setProducts(sortedItems.slice(0, 8));
       } catch (error) {
@@ -73,10 +87,11 @@ export default function HomePage() {
     let active = true;
     (async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+        const apiUrl = getApiBaseUrl();
         const headers = await getAuthHeaders();
         const res = await axios.get(`${apiUrl}/api/users/me?_t=${Date.now()}`, {
           headers,
+          withCredentials: true,
         });
         const items = Array.isArray(res.data?.wishlist) ? res.data.wishlist : [];
         const ids = items
@@ -101,12 +116,12 @@ export default function HomePage() {
     );
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+      const apiUrl = getApiBaseUrl();
       const headers = await getAuthHeaders();
       const res = await axios.post(
         `${apiUrl}/api/users/wishlist/${id}`,
         {},
-        { headers }
+        { headers, withCredentials: true }
       );
       const isAdded = Boolean(res.data?.added);
       setWishlist((prev) =>

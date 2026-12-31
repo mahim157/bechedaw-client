@@ -1,8 +1,17 @@
 ﻿import { createAuthClient } from "better-auth/react";
 import { jwtClient } from "better-auth/client/plugins";
 
+const getAuthBaseUrl = (): string => {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return (
+    process.env.NEXT_PUBLIC_BETTER_AUTH_URL || "http://localhost:5000"
+  ).replace(/\/+$/, "");
+};
+
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || "http://localhost:5000",
+  baseURL: getAuthBaseUrl(),
   plugins: [jwtClient()],
   fetchOptions: {
     credentials: "include",
@@ -40,9 +49,11 @@ export const getAuthHeaders = async () => {
   let token = "";
 
   try {
-    const tokenFn = (authClient as unknown as {
-      token?: () => Promise<TokenResponse>;
-    }).token;
+    const tokenFn = (
+      authClient as unknown as {
+        token?: () => Promise<TokenResponse>;
+      }
+    ).token;
     const res = tokenFn ? await tokenFn() : null;
     token = res?.data?.token || "";
   } catch {
